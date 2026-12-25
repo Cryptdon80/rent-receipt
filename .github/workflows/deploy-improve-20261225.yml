@@ -1,0 +1,32 @@
+name: Deploy improve 20261225
+on:
+  push:
+    paths: ['rentreceipt-improve-20261225.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack all files and remove stale files
+        run: |
+          set -euo pipefail
+          z=rentreceipt-improve-20261225.zip
+          test -f "$z"
+          mkdir -p /tmp/pkg
+          unzip -q "$z" -d /tmp/pkg
+          if [ ! -f /tmp/pkg/index.html ]; then d=$(find /tmp/pkg -mindepth 2 -maxdepth 2 -name index.html | head -1); test -n "$d"; root=$(dirname "$d"); else root=/tmp/pkg; fi
+          rm -rf "$root/.github" "$root/.git"
+          find . -mindepth 1 -maxdepth 1 ! -name .github ! -name .git -exec rm -rf {} +
+          cp -a "$root"/. .
+          rm -rf nav15.css nav15.js audit-fix.css audit-fix.js logos.css logos logo.svg logo REPORT.md REPORT screenshots
+          find . -maxdepth 2 ! -path './.github/*' \( -iname 'nav15*' -o -iname 'audit-fix*' -o -iname 'logos*' -o -iname 'logo.*' -o -iname 'REPORT*' -o -iname 'screenshots*' \) -exec rm -rf {} +
+          ls -la
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit -m 'Deploy rentreceipt improve 20261225 remove stale files'
+          git push
