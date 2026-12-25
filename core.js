@@ -52,12 +52,13 @@ export const GENESIS = "0".repeat(64);
 export const EVENT_TYPES = ["lease_started", "payment_claimed", "payment_confirmed", "dispute_raised", "dispute_resolved", "note_added"];
 
 export function canonicalEvent(event) {
-  // Fixed field order. Only these fields are hashed, in this order, always.
-  return [
+  // Fixed field order, JSON encoded so field boundaries can never blur
+  // into each other, whatever characters a note or reference contains.
+  return JSON.stringify([
     event.seq, event.type, event.at, event.actor, event.period || "",
     event.amount == null ? "" : Number(event.amount).toFixed(2),
     event.method || "", event.ref || "", event.note || "", event.prevHash
-  ].join("|");
+  ]);
 }
 
 export function hashEvent(event) {
@@ -78,10 +79,14 @@ export function createLedger(lease) {
 
 export function appendEvent(ledger, partial) {
   if (!EVENT_TYPES.includes(partial.type)) throw new Error("Unknown event type: " + partial.type);
-  if (!partial.at) throw new Error("Event needs a date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(partial.at || "")) throw new Error("Event date must look like 2027-01-02");
   if (partial.type === "payment_claimed") {
-    if (!(Number(partial.amount) > 0)) throw new Error("Payment amount must be above zero");
-    if (!/^\d{4}-\d{2}$/.test(partial.period || "")) throw new Error("Payment period must look like 2027-01");
+    if (!(Number(partial.amount) > 0) || !Number.isFinite(Number(partial.amount))) throw new Error("Payment amount must be above zero");
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(partial.period || "")) throw new Error("Payment period must look like 2027-01");
+  }
+  if (["payment_confirmed", "dispute_raised", "dispute_resolved"].includes(partial.type)) {
+    const target = ledger.events[Number(partial.ref)];
+    if (!target || target.type !== "payment_claimed") throw new Error("That action must point at a payment claim on the timeline");
   }
   const prev = ledger.events[ledger.events.length - 1];
   const event = {
@@ -164,30 +169,39 @@ export function arrears(ledger, throughPeriod) {
 }
 
 export function exportLedger(ledger) {
-  return JSON.stringify({ app: "RentReceipt", version: 1, exportedHead: ledger.events.at(-1)?.hash || GENESIS, lease: ledger.lease, events: ledger.events }, null, 2);
+  return JSON.stringify({ app: "RentReceipt", version: 2, exportedHead: ledger.events.at(-1)?.hash || GENESIS, lease: ledger.lease, events: ledger.events }, null, 2);
 }
 
 export function importAndVerify(text) {
   let parsed;
   try { parsed = JSON.parse(text); } catch { return { ok: false, reason: "That is not valid JSON." }; }
   if (!parsed || !Array.isArray(parsed.events) || !parsed.lease) return { ok: false, reason: "Missing lease or events. This is not a RentReceipt export." };
+  if (!parsed.events.length) return { ok: false, reason: "The export carries no events." };
+  if (!parsed.exportedHead) return { ok: false, reason: "Missing head hash stamp. This is not a complete RentReceipt export." };
+  if (!Number.isFinite(Number(parsed.lease.monthlyRent))) return { ok: false, reason: "Lease rent is missing or unreadable." };
+  for (const event of parsed.events) {
+    if (!event || !EVENT_TYPES.includes(event.type) || typeof event.hash !== "string" || typeof event.prevHash !== "string"
+      || (event.amount != null && !Number.isFinite(Number(event.amount)))) {
+      return { ok: false, reason: "An event in the export is malformed." };
+    }
+  }
   const check = verifyChain(parsed.events);
   if (!check.ok) return { ok: false, reason: check.reason, brokenAt: check.brokenAt };
-  if (parsed.exportedHead && parsed.exportedHead !== check.headHash) return { ok: false, reason: "Head hash does not match the export stamp. Events may have been removed from the end." };
+  if (parsed.exportedHead !== check.headHash) return { ok: false, reason: "Head hash does not match the export stamp. Events may have been removed from the end." };
   return { ok: true, reason: check.reason, ledger: { lease: parsed.lease, events: parsed.events }, state: deriveState({ lease: parsed.lease, events: parsed.events }) };
 }
 
 export function tamperCopy(ledger, seq, newAmount) {
-  // Demo helper. Returns a copy with one amount edited and hashes left stale.
+  // Integrity check helper. Returns a copy with one amount edited, hashes stale.
   const events = ledger.events.map(e => e.seq === seq ? { ...e, amount: newAmount } : { ...e });
   return { lease: ledger.lease, events };
 }
 
-export function sampleLedger() {
+export function exampleLedger() {
   let ledger = createLedger({
-    unit: "Flat 4B, Adeola Close, Yaba, Lagos (sample)",
-    tenant: "Sample tenant: Adaeze O.",
-    landlord: "Sample landlord: Mr. Bello",
+    unit: "Flat 4B, Adeola Close, Yaba, Lagos (example ledger)",
+    tenant: "Tenant: Adaeze O.",
+    landlord: "Landlord: Mr. Bello",
     monthlyRent: 180000,
     currency: "NGN",
     startDate: "2026-09-01"

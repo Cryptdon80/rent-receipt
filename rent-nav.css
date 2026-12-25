@@ -1,5 +1,5 @@
 /* RentReceipt receipt ticket nav. Single following bar, no dual row, no sidebar. */
-html{overflow-x:clip!important;scroll-padding-top:112px}
+html{overflow-x:clip!important}
 body{overflow-x:clip!important;padding-top:96px}
 section[id],main[id]{scroll-margin-top:112px}
 header.topbar{position:fixed!important;top:12px;left:12px;right:12px;z-index:80;
@@ -25,7 +25,7 @@ header.topbar .head-pill{display:none!important}
   box-shadow:0 12px 24px -14px rgba(242,169,59,.9);transition:.2s}
 .rent-cta:hover{transform:translateY(-1px)}
 .rent-cta svg{width:18px;height:18px}
-.rent-menu-btn{display:none;margin-left:auto;align-items:center;gap:9px;min-height:46px;padding:10px 15px;
+.rent-menu-btn{display:none;margin-left:0;align-items:center;gap:9px;min-height:46px;padding:10px 15px;
   border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);
   font:inherit;font-weight:900;cursor:pointer;box-shadow:0 10px 24px -18px rgba(23,35,29,.55)}
 .rent-menu-btn .bars{display:grid;gap:4px;width:20px}

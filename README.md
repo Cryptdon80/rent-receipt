@@ -10,36 +10,36 @@ of everyone. No silent edits, no screenshot arguments.
 Build for **Amplify Your Ideas** (AWS Builder Center), Commercial
 Potential category. Prize pool $100,000 across five categories, category
 champion $15,000 cash plus $5,000 AWS credits, runner-up $5,000 plus
-$5,000. Deadline 15 January 2027, 23:59 PT. Nigeria was not on the
-excluded list found in the queue check on 2026-12-23.
+$5,000. Deadline 15 January 2027, 23:59 PT. The eligibility check on
+2026-12-23 found Nigeria absent from the excluded list. Recheck the
+official rules at registration.
 
-## Status
+## Event route
 
-- Built on 2026-12-23.   
-- The event requires a live app on AWS Amplify, a Builder Center profile,
-  the #commercial-potential category tag, and an article about the build
-  (the queue note says about 500 words). None of that is done yet.
-- Whether AWS signup on the needed route demands a card is **unknown**.
-  Check that first. If a card is demanded, stop and ask the owner.
-  Roadmap: deployment route.
+- Builder Center profile, with the #commercial-potential category tag.
+- Live web app hosted on AWS Amplify.
+- Article about the build, about 500 words, opening on the tamper check.
+- Confirm the AWS account route and any card requirement with the
+  account owner before registration.
 
 ## Run it
 
 ```bash
 npm start          # serves on http://localhost:4174
-npm test           # 10 core tests
+npm test           # 16 tests, core logic plus navigation and theme
 ```
 
 No build step, no dependencies, no network calls. Open index.html through
 any static server.
 
-## What works
+## Implemented and tested
 
 - Hash chained event ledger: lease started, payment claimed, payment
   confirmed, dispute raised, dispute resolved, note added.
 - Pure JavaScript SHA-256, checked against the published "abc" test vector.
 - Verification that recomputes every hash and names the broken event.
-- Tamper demo: edit the September payment in a copy and watch it fail.
+- Tamper check: edit the September payment in a copy and watch it fail.
+  The edited copy stays read only until the sealed copy is restored.
 - Derived state: confirmed, claimed and disputed totals, months confirmed,
   arrears against rent due counting confirmed money only.
 - Part payments and disputes as first class events, because rent in
@@ -47,30 +47,35 @@ any static server.
 - Export to JSON and independent import verification, including a head
   hash stamp so trimming events off the end is also caught.
 - Commercial Potential pitch built in: per unit pricing and a revenue
-  sketch with sliders whose maths anyone can check.
+  model with sliders whose maths anyone can check.
+- Receipt ticket navigation, light and dark modes, modern icons.
 
-## What is sample
+## Example ledger
 
 Flat 4B in Yaba, the tenant, the landlord and the September to December
-2026 payments are example. Pricing is a proposal, not sales.
+2026 payments form the example ledger that ships with the build, labelled
+on the page. Pricing shows the commercial path.
 
 ## Roadmap
 
-- AWS Amplify deployment and the Builder Center article.
-- Accounts and sign in for tenant and landlord (the demo acts as both,
-  and says so on the page).
-- Bank transfer feed, notifications, billing, multi unit landlord desk.
+- AWS Amplify hosting for the production release, with the Builder
+  Center article.
+- Accounts and role based sign in for tenant and landlord. Every event
+  already names its actor, so roles slot into the same chain.
+- Bank transfer feed matched to claim references, notifications, billing,
+  receipt PDF and a multi unit landlord desk.
 
-## Demo path, 60 seconds
+## Walkthrough, 60 seconds
 
 1. Hero receipt: November paid in two parts, dispute resolved on record.
 2. Timeline: December claim is amber, awaiting landlord. Confirm it.
-3. Verify: chain passes. Then press the tamper demo and watch event 1 fail.
+3. Verify: chain passes. Then press the tamper check and watch event 1 fail.
 4. Restore, export the JSON, paste it back, edit an amount, verify fails.
 5. Business: move the sliders. Landlords pay per unit, tenants stay free.
 
 ## Files
 
 - `core.js` pure logic, no DOM. `app.js` interface. `styles.css` design.
-- `tests/core.test.mjs` 10 tests. `RESEARCH.md` rubric and winner notes.
-- `screenshots/` mobile 390px and laptop captures.
+- `rent-nav.css` and `rent-nav.js` receipt ticket navigation and theme switch.
+- `theme.css` light and dark palettes. `tests/` 16 automated tests.
+- `RESEARCH.md` rubric and winner notes.

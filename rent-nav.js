@@ -1,4 +1,22 @@
 (function(){
+  var themeBtn=document.getElementById('themeBtn');
+  function paintTheme(){
+    var dark=document.documentElement.dataset.theme==='dark';
+    if(themeBtn){
+      themeBtn.setAttribute('aria-pressed',String(dark));
+      themeBtn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+      themeBtn.title=dark?'Light mode':'Dark mode';
+    }
+  }
+  if(themeBtn){
+    themeBtn.addEventListener('click',function(){
+      var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      document.documentElement.dataset.theme=next;
+      try{localStorage.setItem('rentreceipt-theme',next);}catch(e){}
+      paintTheme();
+    });
+    paintTheme();
+  }
   var btn=document.getElementById('rentMenuBtn');
   var sheet=document.getElementById('rentSheet');
   var header=document.querySelector('header.topbar');
@@ -39,7 +57,7 @@
   document.addEventListener('click',function(e){
     if(sheet.classList.contains('open')&&!sheet.contains(e.target)&&!btn.contains(e.target))close();
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('open')){close();btn.focus();}});
   function onScroll(){if(header)header.classList.toggle('scrolled',window.scrollY>24);}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
   if('IntersectionObserver' in window){

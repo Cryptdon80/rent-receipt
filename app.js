@@ -1,9 +1,9 @@
 import {
-  sampleLedger, appendEvent, verifyChain, deriveState, arrears,
+  exampleLedger, appendEvent, verifyChain, deriveState, arrears,
   exportLedger, importAndVerify, tamperCopy, formatMoney, revenueModel
 } from "./core.js";
 
-let ledger = sampleLedger();
+let ledger = exampleLedger();
 let honestLedger = ledger;
 let brokenAt = -1;
 
@@ -23,7 +23,7 @@ function toast(message) {
 // Scroll reveal.
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add("in");
-}, { threshold: 0.12 });
+}, { threshold: 0.05, rootMargin: "0px 0px -4% 0px" });
 document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
 // 3D tilt on the receipt card.
@@ -50,7 +50,8 @@ const TYPE_LABEL = {
 
 function render() {
   const state = deriveState(ledger);
-  const due = arrears(ledger, "2026-12");
+  const latestPeriod = state.payments.length ? state.payments[state.payments.length - 1].period : ledger.lease.startDate.slice(0, 7);
+  const due = arrears(ledger, latestPeriod);
   $("statConfirmed").textContent = formatMoney(state.confirmedTotal);
   $("statMonths").textContent = state.monthsConfirmed;
   $("statAwaiting").textContent = state.awaitingLandlord;
@@ -64,7 +65,7 @@ function render() {
     ["Confirmed money", formatMoney(state.confirmedTotal), ""],
     ["Claimed, not confirmed", formatMoney(state.claimedTotal), state.claimedTotal ? "warn" : ""],
     ["Open disputes", state.openDisputes + (state.disputedTotal ? " (" + formatMoney(state.disputedTotal) + ")" : ""), state.openDisputes ? "bad" : ""],
-    ["Balance to Dec 2026", formatMoney(due.balance) + " " + due.status, due.balance > 0 ? "warn" : ""]
+    ["Balance to " + latestPeriod, formatMoney(due.balance) + " " + due.status, due.balance > 0 ? "warn" : ""]
   ].map(([label, value, cls]) => `<div class="summary-card ${cls}"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join("");
 
   const paymentBySeq = new Map(state.payments.map(p => [p.seq, p]));
@@ -75,7 +76,8 @@ function render() {
       ? `${formatMoney(event.amount)} for ${event.period}`
       : TYPE_LABEL[event.type];
     let actions = "";
-    if (payment && payment.status === "claimed") {
+    if (brokenAt >= 0) actions = "";
+    else if (payment && payment.status === "claimed") {
       actions = `<div class="event-actions">
         <button class="mini-btn" data-act="confirm" data-seq="${event.seq}">Landlord: confirm receipt</button>
         <button class="mini-btn warn" data-act="dispute" data-seq="${event.seq}">Landlord: raise dispute</button></div>`;
@@ -102,9 +104,9 @@ function render() {
       const seq = btn.dataset.seq;
       const today = new Date().toISOString().slice(0, 10);
       const map = {
-        confirm: ["payment_confirmed", "Confirmed by landlord in the demo."],
-        dispute: ["dispute_raised", "Landlord disputes this payment in the demo. Reason recorded on the timeline."],
-        resolve: ["dispute_resolved", "Dispute resolved by landlord in the demo."]
+        confirm: ["payment_confirmed", "Confirmed by landlord."],
+        dispute: ["dispute_raised", "Landlord disputes this payment. Reason recorded on the timeline."],
+        resolve: ["dispute_resolved", "Dispute resolved by landlord."]
       };
       const [type, note] = map[btn.dataset.act];
       ledger = appendEvent(ledger, { type, actor: "landlord", at: today, ref: seq, note });
@@ -118,6 +120,11 @@ function render() {
 
 $("payForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (brokenAt >= 0) {
+    $("payMsg").textContent = "Restore the sealed copy before adding new events. The edited copy stays read only.";
+    $("payMsg").classList.add("error");
+    return;
+  }
   const data = new FormData(e.target);
   try {
     ledger = appendEvent(ledger, {
@@ -154,14 +161,13 @@ function showVerify(result, prefix) {
 $("verifyBtn").addEventListener("click", () => {
   const box = $("verifyResult");
   box.className = "verify-result reveal in";
-  box.textContent = "Recomputing every hash...";
-  setTimeout(() => showVerify(verifyChain(ledger.events), ""), 450);
+  showVerify(verifyChain(ledger.events), "");
 });
 
 $("tamperBtn").addEventListener("click", () => {
   ledger = tamperCopy(honestLedger, 1, 80000);
   $("restoreBtn").hidden = false;
-  showVerify(verifyChain(ledger.events), "Tamper demo: the September payment now reads NGN 80,000 instead of NGN 180,000. ");
+  showVerify(verifyChain(ledger.events), "Tamper check: the September payment now reads NGN 80,000 instead of NGN 180,000. ");
 });
 
 $("restoreBtn").addEventListener("click", () => {
@@ -169,7 +175,7 @@ $("restoreBtn").addEventListener("click", () => {
   brokenAt = -1;
   $("restoreBtn").hidden = true;
   render();
-  showVerify(verifyChain(ledger.events), "Honest copy restored. ");
+  showVerify(verifyChain(ledger.events), "Sealed copy restored. ");
 });
 
 $("exportBtn").addEventListener("click", () => {

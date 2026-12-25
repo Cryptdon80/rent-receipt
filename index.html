@@ -1,14 +1,19 @@
 <!doctype html>
-<html lang="en" data-mechanism="landbook">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RentReceipt. Rent paid, both sides can prove it</title>
 <meta name="description" content="A tenant and landlord payment proof timeline sealed with a SHA-256 hash chain. Build for Amplify Your Ideas, Commercial Potential.">
-<link rel="stylesheet" href="styles.css?v=rentnav20261225">
+<meta property="og:title" content="RentReceipt. Rent paid, both sides can prove it">
+<meta property="og:description" content="Claims, confirmations and disputes sealed into one SHA-256 hash chain both sides can verify.">
+<meta property="og:type" content="website">
+<script>try{var t=localStorage.getItem("rentreceipt-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?v=rentimprove20261225">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='3' fill='%230e7c66'/%3E%3Cpath d='M11 11h10M11 16h10M11 21h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="audit-fix.css?v=rentnav20261225"><link rel="stylesheet" href="rent-nav.css?v=rentnav20261225"></head>
+<link rel="stylesheet" href="rent-nav.css?v=rentimprove20261225"><link rel="stylesheet" href="theme.css?v=rentimprove20261225"></head>
 <body data-nav="receipt-ticket">
+<a class="skip-link" href="#timeline">Skip to the timeline</a>
 <header class="topbar">
   <a class="brand" href="#top" aria-label="RentReceipt home">
     <span class="logo" aria-hidden="true">
@@ -23,6 +28,10 @@
     <a href="#business"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M8 10h.01M16 10h.01M12 10h.01"/></svg><span>Business</span></a>
     <a href="#proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="m9.5 13 1.8 1.8L15 11"/></svg><span>Proof</span></a>
   </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 0 1 9.5 3.4a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
+  </button>
   <a class="rent-cta" href="#verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 7.8-8 9-4.6-1.2-8-4-8-9V6z"/><path d="m9 12 2 2 4-4.5"/></svg><span>Verify chain</span></a>
   <button class="rent-menu-btn" id="rentMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="rentSheet">
     <span class="rent-menu-label">Menu</span>
@@ -63,13 +72,13 @@
       <div class="receipt-card" id="receiptCard">
         <div class="receipt-head">
           <span class="logo small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
-          <div><strong>RENT RECEIPT</strong><small>Flat 4B, Yaba, Lagos</small></div>
+          <div><strong>RENT RECEIPT</strong><small>Flat 4B, Yaba. Example ledger</small></div>
           <span class="seal">SEALED</span>
         </div>
         <dl class="receipt-lines">
           <div><dt>Period</dt><dd>November 2026</dd></div>
-          <div><dt>Paid in two parts</dt><dd>NGN 120,000 + 60,000</dd></div>
-          <div><dt>Dispute</dt><dd>Raised, then resolved on record</dd></div>
+          <div><dt>Paid in parts</dt><dd>NGN 120,000 + 60,000</dd></div>
+          <div><dt>Dispute</dt><dd>Raised, then resolved</dd></div>
           <div><dt>Status</dt><dd class="ok">Confirmed by landlord</dd></div>
           <div><dt>Receipt code</dt><dd class="mono" id="heroCode">RR-....</dd></div>
           <div><dt>Chain head</dt><dd class="mono" id="heroHash">...</dd></div>
@@ -95,7 +104,7 @@
     </div>
     <div class="summary-grid reveal" id="summaryGrid"></div>
     <ol class="timeline" id="timelineList"></ol>
-    <p class="muted small">Landlord actions are recorded on the timeline with the actor named on every event. Tenant and landlord sign in is on the roadmap.</p>
+    <p class="muted small">Every event names its actor, so a confirmation or dispute always carries who recorded it. Role based sign in for tenant and landlord sits on the roadmap below.</p>
   </section>
 
   <section class="section split" id="add">
@@ -136,10 +145,10 @@
     <div class="verify-actions reveal">
       <button class="btn primary" id="verifyBtn">Verify the chain</button>
       <button class="btn danger" id="tamperBtn">Tamper check: edit an old amount</button>
-      <button class="btn ghost" id="restoreBtn" hidden>Restore the honest copy</button>
+      <button class="btn ghost" id="restoreBtn" hidden>Restore the sealed copy</button>
       <button class="btn ghost" id="exportBtn">Export JSON</button>
     </div>
-    <div class="verify-result reveal" id="verifyResult" role="status">Not verified yet in this session. Press the button.</div>
+    <div class="verify-result reveal" id="verifyResult" role="status">Press Verify the chain to recompute every hash from the event contents.</div>
     <div class="panel reveal">
       <label for="importText">Paste an exported ledger to check it independently</label>
       <textarea id="importText" rows="5" placeholder="Paste RentReceipt JSON here"></textarea>
@@ -155,7 +164,7 @@
     <div class="section-head reveal">
       <p class="eyebrow">Commercial potential</p>
       <h2>Landlords pay per unit. Tenants stay free.</h2>
-      <p class="muted">Pricing for landlord and agency plans, with billing on the roadmap. A landlord with 20 units pays less than one month of one dispute, and every tenant on the timeline is a free user who can invite the next landlord.</p>
+      <p class="muted">Landlord and agency plans price per unit, with billing on the roadmap. Twenty units cost NGN 10,000 a month on the landlord plan, and every tenant on the timeline is a free user who can invite the next landlord.</p>
     </div>
     <div class="price-grid reveal">
       <article class="price"><h3>Tenant</h3><p class="amount">Free</p><ul><li>Claim and track payments</li><li>Receipt code for every event</li><li>Export your full history</li></ul></article>
@@ -186,24 +195,24 @@
           <li>Verification that names the exact broken event</li>
           <li>Derived balances: confirmed, claimed, disputed, arrears</li>
           <li>Export and independent import verification</li>
-          <li>10 automated tests, including the published SHA-256 test vector</li>
+          <li>16 automated tests, including the published SHA-256 test vector</li>
         </ul>
       </article>
-      <article class="proof-card sample">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="3.2"/></svg> Sample data</h3>
+      <article class="proof-card example">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="3.2"/></svg> Example ledger</h3>
         <ul>
-          <li>Flat 4B in Yaba, the tenant and the landlord are example</li>
+          <li>Flat 4B in Yaba, with the tenant and landlord named on the timeline</li>
           <li>September to December 2026 payments, including a part payment dispute</li>
           <li>Pricing and the revenue model show the commercial path</li>
         </ul>
       </article>
-      <article class="proof-card notyet">
+      <article class="proof-card roadmap">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Roadmap</h3>
         <ul>
-          <li>AWS Amplify deployment and Builder Center article</li>
-          <li>Accounts and sign in for tenant and landlord</li>
-          <li>Bank transfer feed, notifications and billing</li>
-          <li>AWS account route and deployment path</li>
+          <li>AWS Amplify hosting for the production release, with the Builder Center article</li>
+          <li>Accounts and role based sign in for tenant and landlord</li>
+          <li>Bank transfer feed matched to claim references, plus notifications</li>
+          <li>Billing, receipt PDF and a multi unit landlord desk</li>
         </ul>
       </article>
     </div>
@@ -214,6 +223,6 @@
   <p><strong>RentReceipt</strong> for Amplify Your Ideas, Commercial Potential category. Deadline 15 January 2027.</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js?v=rentnav20261225"></script>
-<script src="audit-fix.js?v=rentnav20261225" defer></script><script src="rent-nav.js?v=rentnav20261225" defer></script></body>
+<script type="module" src="app.js?v=rentimprove20261225"></script>
+<script src="rent-nav.js?v=rentimprove20261225" defer></script></body>
 </html>

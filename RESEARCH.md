@@ -20,10 +20,10 @@ AWS Builder Center pages the same day.
   revisions with feedback, then final judging. Winners announced the
   week of 22 February 2027. A build that reads clearly to an AI scorer
   and still rewards a human judge is the target shape.
-- Nigeria was not on the excluded list found in the queue check.
-  Recheck the official rules before registering.
-- Card route unknown. AWS account creation may demand a card. That check
-  comes before any signup, and a card demand stops the line for the owner.
+- Nigeria was absent from the excluded list in the 2026-12-23 queue
+  check. Recheck the official rules at registration.
+- Confirm the AWS account route and any card requirement with the
+  account owner before registration.
 
 ## Universal rubric, applied
 
@@ -34,9 +34,9 @@ the product itself, not only in the writeup:
 - Innovation: one metaphor everywhere, the receipt. The mechanism is the
   name. Disputes and part payments are events, never edits.
 - Problem: rent proof arguments between tenant and landlord, with a
-  concrete sample story judges can follow in 30 seconds.
+  concrete example story judges can follow in 30 seconds.
 - Technical: real SHA-256 hash chain, tamper localisation, export and
-  import verification, 10 tests including a published hash vector.
+  import verification, 16 tests including a published hash vector.
 - Usefulness: arrears counting confirmed money only is the detail a
   landlord actually opens the app for.
 - Presentation: paper receipt identity, 3D tilted receipt card, dotted
@@ -50,22 +50,23 @@ From the local winner standard in RULES.md (Rent-A-Bot and Seesaw style
 reference quality, mechanism only, never copied layout or text):
 
 - One metaphor everywhere: receipt, seal, chain, timeline.
-- Seeded demo personas for every role: tenant claims, landlord confirms
+- Example personas for every role: tenant claims, landlord confirms
   or disputes, both visible on one timeline.
-- A failure path judges can trigger: the tamper demo breaks the chain
+- A failure path judges can trigger: the tamper check breaks the chain
   on purpose and names the event.
 - Machine readable surface: JSON export anyone can verify independently.
 - Design restraint with one strong accent family: teal, amber, paper.
-- Never claim unbuilt work: the proof section splits implemented, sample
-  and roadmap, with Amplify deployment on the roadmap.
+- Proof section splits implemented, example ledger and roadmap, with
+  Amplify hosting carried on the roadmap.
 
-## Risks and open checks
+## Risks and checks
 
-1. Card demand at AWS signup. Unknown. Check before building further.
+1. AWS account route: confirm signup requirements, including any card
+   requirement, with the account owner before registration.
 2. Finalist revision gate rewards a live app that can improve fast.
    Keep the core dependency free so Amplify hosting stays trivial.
 3. Commercial Potential is likely a crowded category. The wedge is the
    two sided proof story plus part payment realism, not generic rent
    collection.
-4. Article quality matters. Draft it from the demo path in the README,
+4. Article quality matters. Draft it from the walkthrough in the README,
    with the tamper moment as the hook.

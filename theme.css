@@ -1,0 +1,98 @@
+/* RentReceipt theme switch and dark mode. Loaded last, after rent-nav.css.
+   The switch sits before the Verify chain CTA on desktop and before the
+   Menu button on mobile, so the menu stays rightmost. */
+
+.skip-link{position:fixed;left:14px;top:-70px;z-index:120;background:var(--teal-dark);color:#fff;
+  font-weight:850;text-decoration:none;padding:11px 18px;border-radius:999px;transition:top .2s}
+.skip-link:focus{top:14px}
+
+.theme-btn{flex:0 0 auto;width:46px;height:46px;border-radius:999px;display:grid;place-items:center;
+  border:1px solid var(--line);background:#fff;color:var(--teal-dark);cursor:pointer;
+  box-shadow:0 10px 24px -18px rgba(23,35,29,.55);transition:.2s;font:inherit}
+.theme-btn:hover{transform:translateY(-1px);border-color:rgba(14,124,102,.5)}
+.theme-btn svg{width:21px;height:21px}
+.theme-btn .icon-sun{display:none}
+html[data-theme="dark"] .theme-btn .icon-sun{display:block}
+html[data-theme="dark"] .theme-btn .icon-moon{display:none}
+.theme-btn:focus-visible{outline:3px solid rgba(242,169,59,.8);outline-offset:2px}
+@media(max-width:900px){
+  .theme-btn{margin-left:auto}
+}
+
+/* Dark palette: same cream, teal and amber identity on a deep green ink. */
+html[data-theme="dark"]{
+  --paper:#0d1512; --paper2:#16211c; --ink:#f2ede1; --muted:#b9c6bb;
+  --teal:#0e7c66; --teal-dark:#7fe3cb; --amber:#f2a93b; --coral:#ff8a84;
+  --line:#2d4036;
+  --shadow:0 24px 50px -18px rgba(0,0,0,.65);
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(900px 480px at 85% -5%, rgba(242,169,59,.16), transparent 60%),
+    radial-gradient(800px 520px at -10% 22%, rgba(20,160,130,.18), transparent 60%),
+    var(--paper);
+}
+html[data-theme="dark"] body::before{
+  background-image:radial-gradient(rgba(242,237,225,.12) 1px, transparent 1px);
+}
+html[data-theme="dark"] .lede,
+html[data-theme="dark"] .event p{color:#d8e2d9}
+html[data-theme="dark"] h1 mark{background:rgba(242,169,59,.92);color:#241a05;border-radius:6px}
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .brand em,
+html[data-theme="dark"] .ok,
+html[data-theme="dark"] label output,
+html[data-theme="dark"] .calc-result span,
+html[data-theme="dark"] .seal{color:#4fd8bd}
+html[data-theme="dark"] .seal{border-color:#4fd8bd}
+html[data-theme="dark"] .ticker-track{color:#7fe3cb}
+html[data-theme="dark"] header.topbar{background:rgba(18,28,23,.94);border-color:#2d4036}
+html[data-theme="dark"] header.topbar::after{
+  background-image:linear-gradient(90deg,rgba(79,216,189,.5) 55%,transparent 45%);
+}
+html[data-theme="dark"] .rent-links a svg{color:#4fd8bd}
+html[data-theme="dark"] .rent-links a:hover{background:rgba(79,216,189,.12)}
+html[data-theme="dark"] .rent-links a.active{background:var(--teal);color:#fff}
+html[data-theme="dark"] .rent-links a.active svg{color:#fff}
+html[data-theme="dark"] .theme-btn,
+html[data-theme="dark"] .rent-menu-btn{background:#1d2c24;color:var(--ink);border-color:#355044}
+html[data-theme="dark"] .theme-btn{color:#f2c14e}
+html[data-theme="dark"] .rent-sheet{background:rgba(20,31,26,.98);border-color:#355044}
+html[data-theme="dark"] .rent-sheet-head span{color:#7fe3cb;background:rgba(79,216,189,.12);border-color:rgba(79,216,189,.4)}
+html[data-theme="dark"] .rent-grid a{background:#1a2821;border-color:#2d4036}
+html[data-theme="dark"] .rent-grid a.active{background:rgba(79,216,189,.13);border-color:rgba(79,216,189,.55)}
+html[data-theme="dark"] .rent-grid .ic{color:#7fe3cb;background:linear-gradient(145deg,rgba(79,216,189,.18),rgba(242,169,59,.2))}
+html[data-theme="dark"] .receipt-card{
+  box-shadow:14px 16px 0 -2px #1d2f27, 28px 30px 0 -6px #243a30, var(--shadow);
+}
+html[data-theme="dark"] .btn.ghost{border-color:#466355;color:var(--ink)}
+html[data-theme="dark"] .btn.ghost:hover{border-color:#4fd8bd;color:#7fe3cb}
+html[data-theme="dark"] .btn.danger{background:transparent;color:#ff9d97;border-color:rgba(255,138,132,.6)}
+html[data-theme="dark"] .btn.danger:hover{background:rgba(255,138,132,.1)}
+html[data-theme="dark"] .summary-card.warn{background:#2c2413;border-color:rgba(242,169,59,.65)}
+html[data-theme="dark"] .summary-card.bad,
+html[data-theme="dark"] .event.broken{background:#2e1a18;border-color:rgba(255,138,132,.6)}
+html[data-theme="dark"] .pill.confirmed{background:rgba(79,216,189,.16);color:#7fe3cb}
+html[data-theme="dark"] .pill.claimed{background:rgba(242,169,59,.2);color:#f2c14e}
+html[data-theme="dark"] .pill.disputed{background:rgba(255,138,132,.16);color:#ff9d97}
+html[data-theme="dark"] .pill.neutral{background:#26362d;color:#cfe0d2}
+html[data-theme="dark"] .mini-btn{border-color:#2fae92;color:#7fe3cb}
+html[data-theme="dark"] .mini-btn:hover{background:var(--teal);color:#fff}
+html[data-theme="dark"] .mini-btn.warn{border-color:#ff8a84;color:#ff9d97}
+html[data-theme="dark"] .mini-btn.warn:hover{background:#a12c29;color:#fff}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{background:#101a15;border-color:#355044;color:var(--ink)}
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus{border-color:#2fae92;box-shadow:0 0 0 4px rgba(79,216,189,.18)}
+html[data-theme="dark"] .form-msg{color:#7fe3cb}
+html[data-theme="dark"] .form-msg.error{color:#ff9d97}
+html[data-theme="dark"] .verify-result{background:#1a2821;border-color:#466355;color:var(--ink)}
+html[data-theme="dark"] .verify-result.ok{background:rgba(79,216,189,.12);border-color:rgba(79,216,189,.55);color:#a7efdd}
+html[data-theme="dark"] .verify-result.bad{background:rgba(255,138,132,.1);border-color:rgba(255,138,132,.6);color:#ffc4c0}
+html[data-theme="dark"] .proof-card.real h3{color:#4fd8bd}
+html[data-theme="dark"] .proof-card.example h3{color:#f2c14e}
+html[data-theme="dark"] .proof-card.roadmap h3{color:#9fc7dd}
+html[data-theme="dark"] .toast{background:#f2ede1;color:#17231d}
+html[data-theme="dark"] .check-list li::before{background-color:rgba(79,216,189,.16)}

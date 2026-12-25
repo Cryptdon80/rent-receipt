@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   sha256Hex, createLedger, appendEvent, verifyChain, deriveState,
-  arrears, exportLedger, importAndVerify, tamperCopy, sampleLedger, revenueModel
+  arrears, exportLedger, importAndVerify, tamperCopy, exampleLedger, revenueModel
 } from "../core.js";
 
 test("sha256 matches the published abc vector", () => {
@@ -10,8 +10,8 @@ test("sha256 matches the published abc vector", () => {
   assert.equal(sha256Hex(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
 });
 
-test("sample ledger verifies end to end", () => {
-  const ledger = sampleLedger();
+test("example ledger verifies end to end", () => {
+  const ledger = exampleLedger();
   const check = verifyChain(ledger.events);
   assert.equal(check.ok, true);
   assert.equal(ledger.events.length, 11);
@@ -19,7 +19,7 @@ test("sample ledger verifies end to end", () => {
 });
 
 test("editing an old amount breaks verification at that event", () => {
-  const ledger = sampleLedger();
+  const ledger = exampleLedger();
   const tampered = tamperCopy(ledger, 1, 90000);
   const check = verifyChain(tampered.events);
   assert.equal(check.ok, false);
@@ -27,13 +27,13 @@ test("editing an old amount breaks verification at that event", () => {
 });
 
 test("removing an event breaks the chain", () => {
-  const ledger = sampleLedger();
+  const ledger = exampleLedger();
   const cut = { lease: ledger.lease, events: ledger.events.filter(e => e.seq !== 4) };
   assert.equal(verifyChain(cut.events).ok, false);
 });
 
 test("derived state tracks confirmed, claimed and disputed money", () => {
-  const state = deriveState(sampleLedger());
+  const state = deriveState(exampleLedger());
   assert.equal(state.confirmedTotal, 540000);
   assert.equal(state.claimedTotal, 180000);
   assert.equal(state.disputedTotal, 0);
@@ -43,7 +43,7 @@ test("derived state tracks confirmed, claimed and disputed money", () => {
 });
 
 test("a fresh dispute moves money out of confirmed view until resolved", () => {
-  let ledger = sampleLedger();
+  let ledger = exampleLedger();
   ledger = appendEvent(ledger, { type: "dispute_raised", actor: "landlord", at: "2026-12-03", ref: "10", note: "December not seen yet" });
   const state = deriveState(ledger);
   assert.equal(state.openDisputes, 1);
@@ -52,7 +52,7 @@ test("a fresh dispute moves money out of confirmed view until resolved", () => {
 });
 
 test("arrears compares rent due with confirmed payments only", () => {
-  const result = arrears(sampleLedger(), "2026-12");
+  const result = arrears(exampleLedger(), "2026-12");
   assert.equal(result.monthsDue, 4);
   assert.equal(result.due, 720000);
   assert.equal(result.balance, 180000);
@@ -60,7 +60,7 @@ test("arrears compares rent due with confirmed payments only", () => {
 });
 
 test("export then import verifies, edited export is rejected", () => {
-  const text = exportLedger(sampleLedger());
+  const text = exportLedger(exampleLedger());
   const good = importAndVerify(text);
   assert.equal(good.ok, true);
   assert.equal(good.state.confirmedTotal, 540000);
@@ -80,4 +80,23 @@ test("invalid payments are refused before they enter the chain", () => {
 
 test("revenue model maths is plain and checkable", () => {
   assert.deepEqual(revenueModel(1000, 500), { monthly: 500000, yearly: 6000000, perUnitYear: 6000 });
+});
+
+test("periods, dates and action targets are validated before sealing", () => {
+  const ledger = exampleLedger();
+  assert.throws(() => appendEvent(ledger, { type: "payment_claimed", actor: "tenant", at: "2027-01-02", period: "2027-13", amount: 100 }));
+  assert.throws(() => appendEvent(ledger, { type: "payment_claimed", actor: "tenant", at: "2 Jan 2027", period: "2027-01", amount: 100 }));
+  assert.throws(() => appendEvent(ledger, { type: "payment_confirmed", actor: "landlord", at: "2027-01-02", ref: "0" }));
+  assert.throws(() => appendEvent(ledger, { type: "dispute_raised", actor: "landlord", at: "2027-01-02", ref: "99" }));
+});
+
+test("import rejects empty, unstamped and malformed exports", () => {
+  const parsed = JSON.parse(exportLedger(exampleLedger()));
+  assert.equal(importAndVerify(JSON.stringify({ ...parsed, events: [] })).ok, false);
+  const unstamped = { ...parsed }; delete unstamped.exportedHead;
+  assert.equal(importAndVerify(JSON.stringify(unstamped)).ok, false);
+  const trimmed = { ...parsed, events: parsed.events.slice(0, -1) };
+  assert.equal(importAndVerify(JSON.stringify(trimmed)).ok, false);
+  const malformed = { ...parsed, events: parsed.events.map((e, i) => i === 1 ? { ...e, amount: "lots" } : e) };
+  assert.equal(importAndVerify(JSON.stringify(malformed)).ok, false);
 });
