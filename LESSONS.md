@@ -8,7 +8,7 @@
 - Confirmed money only. Arrears that count claims would flatter the
   tenant and lose the landlord, who is the payer.
 - Clarity sections help, not hurt. Listing the Amplify deployment and
-  the unknown card route as not yet keeps every other claim believable.
+  the unknown card route on the roadmap keeps every other claim believable.
 - Pure core, thin interface. All logic sits in core.js with tests, so
   moving to Amplify hosting or a framework later touches only app.js.
 - Sample data must carry a story: part payment, dispute, resolution,

@@ -18,18 +18,7 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-// Menu: hamburger lines become an X, words with small arrows.
-const burger = $("burger"), menu = $("menu");
-function setMenu(open) {
-  burger.classList.toggle("open", open);
-  menu.classList.toggle("open", open);
-  burger.setAttribute("aria-expanded", String(open));
-  burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  menu.setAttribute("aria-hidden", String(!open));
-}
-burger.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+// Menu is owned by rent-nav.js receipt ticket sheet.
 
 // Scroll reveal.
 const observer = new IntersectionObserver(entries => {

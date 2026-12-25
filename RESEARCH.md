@@ -57,7 +57,7 @@ reference quality, mechanism only, never copied layout or text):
 - Machine readable surface: JSON export anyone can verify independently.
 - Design restraint with one strong accent family: teal, amber, paper.
 - Never claim unbuilt work: the proof section splits implemented, sample
-  and not yet, and the Amplify deployment is listed as not yet.
+  and roadmap, with Amplify deployment on the roadmap.
 
 ## Risks and open checks
 
