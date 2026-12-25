@@ -40,7 +40,7 @@ the product itself, not only in the writeup:
 - Usefulness: arrears counting confirmed money only is the detail a
   landlord actually opens the app for.
 - Presentation: paper receipt identity, 3D tilted receipt card, dotted
-  grid, bold highlighted mechanism, proof pill style honesty section.
+  grid, bold highlighted mechanism, proof pill style clarity section.
 - Scalability and commercial: per unit pricing, agency tier, revenue
   sketch with checkable maths and no invented market size.
 

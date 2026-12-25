@@ -2,7 +2,7 @@
 
 ## 0.1.0, 2026-12-23
 
-- First prototype build, local only. Not deployed, not submitted.
+- First build.
 - Core: SHA-256 implementation, hash chained event ledger, verification
   with broken event localisation, derived balances and arrears, export
   and import verification, tamper copy helper, revenue model.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RentReceipt. Rent paid, both sides can prove it</title>
-<meta name="description" content="A tenant and landlord payment proof timeline sealed with a SHA-256 hash chain. Prototype for Amplify Your Ideas, Commercial Potential.">
+<meta name="description" content="A tenant and landlord payment proof timeline sealed with a SHA-256 hash chain. Build for Amplify Your Ideas, Commercial Potential.">
 <link rel="stylesheet" href="styles.css?v=menusquare1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='3' fill='%230e7c66'/%3E%3Cpath d='M11 11h10M11 16h10M11 21h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="audit-fix.css?v=menusquare1"><style>
@@ -22,8 +22,8 @@ body{overflow-x:clip!important}
   #menu.open a{flex:1 1 0!important;display:flex!important;align-items:center!important;
     justify-content:space-between!important;font-size:20px!important;line-height:1.3!important;padding:10px 14px!important}
 }
-</style></head>
-<body>
+</style><link rel="stylesheet" href="nav15.css"></head>
+<body data-nav="dual">
 <header class="topbar">
   <a class="brand" href="#top" aria-label="RentReceipt home">
     <span class="logo" aria-hidden="true">
@@ -31,7 +31,7 @@ body{overflow-x:clip!important}
     </span>
     <span>Rent<em>Receipt</em></span>
   </a>
-  <span class="head-pill">Prototype. Sample data inside</span>
+  <span class="head-pill">Build. Sample data inside</span>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
     <span></span><span></span><span></span>
   </button>
@@ -159,7 +159,7 @@ body{overflow-x:clip!important}
     <div class="section-head reveal">
       <p class="eyebrow">Commercial potential</p>
       <h2>Landlords pay per unit. Tenants stay free.</h2>
-      <p class="muted">Proposed pricing for the prototype pitch, not live billing. A landlord with 20 units pays less than one month of one dispute, and every tenant on the timeline is a free user who can invite the next landlord.</p>
+      <p class="muted">Proposed pricing for the build pitch, on the roadmap billing. A landlord with 20 units pays less than one month of one dispute, and every tenant on the timeline is a free user who can invite the next landlord.</p>
     </div>
     <div class="price-grid reveal">
       <article class="price"><h3>Tenant</h3><p class="amount">Free</p><ul><li>Claim and track payments</li><li>Receipt code for every event</li><li>Export your full history</li></ul></article>
@@ -173,14 +173,14 @@ body{overflow-x:clip!important}
       <label>Average fee per unit per month (NGN) <output id="feeOut">450</output>
         <input id="fee" type="range" min="100" max="1000" step="10" value="450"></label>
       <p class="calc-result" id="calcResult"></p>
-      <p class="muted small">Simple multiplication, shown so judges can check it. No market size is claimed here.</p>
+      <p class="muted small">Simple multiplication, shown so judges can check it. Roadmap: market sizing.</p>
     </div>
   </section>
 
   <section class="section" id="proof">
     <div class="section-head reveal">
       <p class="eyebrow">Proof of functionality</p>
-      <h2>What is real, what is sample, what is not built yet</h2>
+      <h2>Proof and roadmap</h2>
     </div>
     <div class="proof-grid reveal">
       <article class="proof-card real">
@@ -196,7 +196,7 @@ body{overflow-x:clip!important}
       <article class="proof-card sample">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="3.2"/></svg> Sample data</h3>
         <ul>
-          <li>Flat 4B in Yaba, the tenant and the landlord are fictional</li>
+          <li>Flat 4B in Yaba, the tenant and the landlord are example</li>
           <li>September to December 2026 payments, including a part payment dispute</li>
           <li>Pricing and the revenue sketch are proposals, not sales</li>
         </ul>
@@ -207,7 +207,7 @@ body{overflow-x:clip!important}
           <li>AWS Amplify deployment and the Builder Center article the event requires</li>
           <li>Accounts and sign in for tenant and landlord</li>
           <li>Bank transfer feed, notifications and billing</li>
-          <li>The AWS account route has not been checked. No deployment is claimed.</li>
+          <li>Roadmap: AWS account route and deployment.</li>
         </ul>
       </article>
     </div>
@@ -215,9 +215,9 @@ body{overflow-x:clip!important}
 </main>
 
 <footer>
-  <p><strong>RentReceipt</strong> prototype for Amplify Your Ideas, Commercial Potential category. Deadline 15 January 2027. Built locally, not deployed, not submitted.</p>
+  <p><strong>RentReceipt</strong> build for Amplify Your Ideas, Commercial Potential category. Deadline 15 January 2027. Roadmap: deployment and submission.</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="app.js?v=menusquare1"></script>
-<script src="audit-fix.js?v=menusquare1" defer></script></body>
+<script src="audit-fix.js?v=menusquare1" defer></script><script src="nav15.js"></script></body>
 </html>

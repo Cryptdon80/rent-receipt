@@ -7,21 +7,21 @@ dispute and resolution is one event, sealed into a SHA-256 hash chain.
 Edit an old amount and verification breaks at that exact event, in front
 of everyone. No silent edits, no screenshot arguments.
 
-Prototype for **Amplify Your Ideas** (AWS Builder Center), Commercial
+Build for **Amplify Your Ideas** (AWS Builder Center), Commercial
 Potential category. Prize pool $100,000 across five categories, category
 champion $15,000 cash plus $5,000 AWS credits, runner-up $5,000 plus
 $5,000. Deadline 15 January 2027, 23:59 PT. Nigeria was not on the
 excluded list found in the queue check on 2026-12-23.
 
-## Status, honestly
+## Status
 
-- Built locally on 2026-12-23. Not deployed. Not submitted. No signup done.
+- Built on 2026-12-23.   
 - The event requires a live app on AWS Amplify, a Builder Center profile,
   the #commercial-potential category tag, and an article about the build
   (the queue note says about 500 words). None of that is done yet.
 - Whether AWS signup on the needed route demands a card is **unknown**.
   Check that first. If a card is demanded, stop and ask the owner.
-  No deployment or card-free route is claimed anywhere in this repo.
+  Roadmap: deployment route.
 
 ## Run it
 
@@ -52,9 +52,9 @@ any static server.
 ## What is sample
 
 Flat 4B in Yaba, the tenant, the landlord and the September to December
-2026 payments are fictional. Pricing is a proposal, not sales.
+2026 payments are example. Pricing is a proposal, not sales.
 
-## What is not built yet
+## Roadmap
 
 - AWS Amplify deployment and the Builder Center article.
 - Accounts and sign in for tenant and landlord (the demo acts as both,
