@@ -68,7 +68,7 @@
     '.rr-dash-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}',
     '.rr-dash-row button{border:1px solid #cfd8d1;background:#f7f5ef;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;color:#10231b}',
     '.rr-dash-row button.rr-solid{background:#0c4a34;color:#fff;border-color:#0c4a34}',
-    '@media(max-width:860px){#rr-auth-overlay{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}.rr-brand{padding:max(22px,env(safe-area-inset-top)) 24px 18px;min-height:0}.rr-hero,.rr-proof,.rr-quote{display:none}.rr-panel{margin-top:0;padding:30px 22px calc(44px + env(safe-area-inset-bottom));align-items:start;position:relative;z-index:2}.rr-form{margin:0 auto}.rr-form h2{margin-top:0}}'
+    '@media(max-width:860px){#rr-auth-overlay{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f7f5ef}.rr-brand{display:none!important}.rr-panel{display:block;min-height:100dvh;box-sizing:border-box;margin:0;padding:calc(24px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom));background:#f7f5ef}.rr-panel:before{content:"🧾  RentReceipt";display:block;width:100%;max-width:430px;box-sizing:border-box;margin:0 auto 34px;font-size:22px;line-height:1.3;font-weight:800;letter-spacing:-.02em;color:#0c4a34}.rr-form{margin:0 auto;width:100%}.rr-form h2{margin-top:0}}'
   ].join('');
   var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
