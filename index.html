@@ -9,9 +9,9 @@
 <meta property="og:description" content="Claims, confirmations and disputes sealed into one SHA-256 hash chain both sides can verify.">
 <meta property="og:type" content="website">
 <script>try{var t=localStorage.getItem("rentreceipt-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=rentimprove20261225">
+<link rel="stylesheet" href="styles.css?v=rentelite20261226">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='3' fill='%230e7c66'/%3E%3Cpath d='M11 11h10M11 16h10M11 21h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="rent-nav.css?v=rentimprove20261225"><link rel="stylesheet" href="theme.css?v=rentimprove20261225"></head>
+<link rel="stylesheet" href="rent-nav.css?v=rentelite20261226"><link rel="stylesheet" href="theme.css?v=rentelite20261226"><link rel="stylesheet" href="elite.css?v=rentelite20261226"></head>
 <body data-nav="receipt-ticket">
 <a class="skip-link" href="#timeline">Skip to the timeline</a>
 <header class="topbar">
@@ -149,6 +149,44 @@
       <button class="btn ghost" id="exportBtn">Export JSON</button>
     </div>
     <div class="verify-result reveal" id="verifyResult" role="status">Press Verify the chain to recompute every hash from the event contents.</div>
+    <div class="anchor-card reveal" id="anchorCard">
+      <div class="anchor-copy">
+        <p class="eyebrow">Signature mechanism: Two-Party Rent Checkpoint</p>
+        <h3>Both sides accept one checkpoint code. A rewritten history cannot match it.</h3>
+        <p class="muted">The chain proves events were not edited in place. The anchor proves this is still the same history both sides saw. It binds the lease terms, the chain head, the event count and the confirmed total into one short code to save in a chat thread or on paper. Rewrite every hash after an edit and the chain passes again. The saved anchor still rejects it.</p>
+        <ol class="anchor-steps">
+          <li>Save the anchor code below, outside this page.</li>
+          <li>Press the rewrite check. September drops to NGN 80,000 and every hash is recomputed.</li>
+          <li>Run the anchor check. Internal verification passes. The anchor does not.</li>
+        </ol>
+      </div>
+      <div class="anchor-box">
+        <span class="anchor-label">Anchor for the current sealed ledger</span>
+        <strong class="anchor-code" id="anchorCode">ANCHOR-....</strong>
+        <span class="anchor-meta" id="anchorMeta"></span>
+        <div class="cta-row">
+          <button class="btn primary" id="copyAnchorBtn" type="button">Copy anchor code</button>
+          <button class="btn danger" id="forgeBtn" type="button">Rewrite check: forge the whole chain</button>
+        </div>
+        <label for="anchorInput">Saved anchor code to check against</label>
+        <input id="anchorInput" type="text" placeholder="ANCHOR-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <div class="cta-row">
+          <button class="btn primary" id="checkAnchorBtn" type="button">Check anchor</button>
+          <button class="btn ghost" id="fillAnchorBtn" type="button">Use current anchor</button>
+        </div>
+        <p class="form-msg" id="anchorMsg" role="status"></p>
+      </div>
+      <div class="checkpoint-box">
+        <span class="anchor-label">Two-Party Rent Checkpoint</span>
+        <strong class="anchor-code" id="checkpointCode">CHECKPOINT-....</strong>
+        <span class="anchor-meta" id="checkpointMeta"></span>
+        <div class="checkpoint-parties">
+          <button class="btn ghost" id="tenantAcceptBtn" type="button">Tenant accepts checkpoint</button>
+          <button class="btn ghost" id="landlordAcceptBtn" type="button">Landlord accepts checkpoint</button>
+        </div>
+        <p class="form-msg" id="checkpointMsg" role="status">Accept as tenant, then as landlord. The checkpoint seals only when both accept the identical code.</p>
+      </div>
+    </div>
     <div class="panel reveal">
       <label for="importText">Paste an exported ledger to check it independently</label>
       <textarea id="importText" rows="5" placeholder="Paste RentReceipt JSON here"></textarea>
@@ -194,8 +232,9 @@
           <li>SHA-256 hash chain over lease, claim, confirm, dispute and resolve events</li>
           <li>Verification that names the exact broken event</li>
           <li>Derived balances: confirmed, claimed, disputed, arrears</li>
-          <li>Export and independent import verification</li>
-          <li>16 automated tests, including the published SHA-256 test vector</li>
+          <li>Export and independent import verification, with lease fingerprint and anchor stamps</li>
+          <li>Two-Party Rent Checkpoint: both sides accept one code, a fully rewritten chain reopens it</li>
+          <li>26 automated tests, including the published SHA-256 test vector</li>
         </ul>
       </article>
       <article class="proof-card example">
@@ -223,6 +262,6 @@
   <p><strong>RentReceipt</strong> for Amplify Your Ideas, Commercial Potential category. Deadline 15 January 2027.</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js?v=rentimprove20261225"></script>
-<script src="rent-nav.js?v=rentimprove20261225" defer></script></body>
+<script type="module" src="app.js?v=rentelite20261226"></script>
+<script src="rent-nav.js?v=rentelite20261226" defer></script></body>
 </html>

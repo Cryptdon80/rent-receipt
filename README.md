@@ -26,7 +26,7 @@ official rules at registration.
 
 ```bash
 npm start          # serves on http://localhost:4174
-npm test           # 16 tests, core logic plus navigation and theme
+npm test           # 26 tests, core logic plus navigation and theme
 ```
 
 No build step, no dependencies, no network calls. Open index.html through
@@ -45,7 +45,15 @@ any static server.
 - Part payments and disputes as first class events, because rent in
   Nigeria often lands in parts and arguments need a record.
 - Export to JSON and independent import verification, including a head
-  hash stamp so trimming events off the end is also caught.
+  hash stamp so trimming events off the end is also caught, a lease
+  fingerprint so edited rent or parties are caught, and an anchor stamp.
+- Two-Party Rent Checkpoint, the signature mechanism: at a period
+  boundary tenant and landlord accept one checkpoint code binding
+  confirmed money through that period, balance owed, lease terms,
+  chain head and event count. It seals only on identical acceptance.
+  A fully rewritten chain recomputes its own hashes and passes
+  internal verification, and the sealed checkpoint reopens. The
+  on page walkthrough proves this in under 30 seconds.
 - Commercial Potential pitch built in: per unit pricing and a revenue
   model with sliders whose maths anyone can check.
 - Receipt ticket navigation, light and dark modes, modern icons.
@@ -70,12 +78,14 @@ on the page. Pricing shows the commercial path.
 1. Hero receipt: November paid in two parts, dispute resolved on record.
 2. Timeline: December claim is amber, awaiting landlord. Confirm it.
 3. Verify: chain passes. Then press the tamper check and watch event 1 fail.
-4. Restore, export the JSON, paste it back, edit an amount, verify fails.
-5. Business: move the sliders. Landlords pay per unit, tenants stay free.
+4. Anchor Card: save the code, run the rewrite check, watch the forged
+   chain pass internally and fail the saved anchor. Restore.
+5. Export the JSON, paste it back, edit an amount, verify fails.
+6. Business: move the sliders. Landlords pay per unit, tenants stay free.
 
 ## Files
 
 - `core.js` pure logic, no DOM. `app.js` interface. `styles.css` design.
 - `rent-nav.css` and `rent-nav.js` receipt ticket navigation and theme switch.
-- `theme.css` light and dark palettes. `tests/` 16 automated tests.
+- `theme.css` light and dark palettes. `tests/` 26 automated tests.
 - `RESEARCH.md` rubric and winner notes.

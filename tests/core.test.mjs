@@ -100,3 +100,86 @@ test("import rejects empty, unstamped and malformed exports", () => {
   const malformed = { ...parsed, events: parsed.events.map((e, i) => i === 1 ? { ...e, amount: "lots" } : e) };
   assert.equal(importAndVerify(JSON.stringify(malformed)).ok, false);
 });
+
+import { anchorFor, verifyAgainstAnchor, forgeCopy, leaseFingerprint } from "../core.js";
+
+test("anchor matches the sealed ledger and survives formatting", () => {
+  const ledger = exampleLedger();
+  const anchor = anchorFor(ledger);
+  assert.match(anchor.code, /^ANCHOR-[0-9A-F]{4}(-[0-9A-F]{4}){3}$/);
+  assert.equal(verifyAgainstAnchor(ledger, anchor.code.toLowerCase()).ok, true);
+  assert.equal(anchor.events, 11);
+  assert.equal(anchor.confirmedTotal, 540000);
+});
+
+test("a fully rewritten chain passes internally and fails the saved anchor", () => {
+  const ledger = exampleLedger();
+  const saved = anchorFor(ledger).code;
+  const forged = forgeCopy(ledger, 1, 80000);
+  assert.equal(verifyChain(forged.events).ok, true);
+  const check = verifyAgainstAnchor(forged, saved);
+  assert.equal(check.ok, false);
+  assert.match(check.reason, /Anchor mismatch/);
+});
+
+test("editing lease terms in an export is caught by the fingerprint", () => {
+  const parsed = JSON.parse(exportLedger(exampleLedger()));
+  assert.equal(parsed.version, 3);
+  assert.ok(parsed.anchor);
+  parsed.lease.monthlyRent = 90000;
+  const check = importAndVerify(JSON.stringify(parsed));
+  assert.equal(check.ok, false);
+  assert.match(check.reason, /fingerprint/);
+});
+
+test("a forged export with recomputed hashes fails its stamped anchor", () => {
+  const ledger = exampleLedger();
+  const forged = forgeCopy(ledger, 1, 80000);
+  const parsed = JSON.parse(exportLedger(ledger));
+  parsed.events = forged.events;
+  parsed.exportedHead = forged.events.at(-1).hash;
+  const check = importAndVerify(JSON.stringify(parsed));
+  assert.equal(check.ok, false);
+  assert.match(check.reason, /Anchor stamped/);
+});
+
+test("lease fingerprint changes with any lease term", () => {
+  const base = exampleLedger().lease;
+  assert.notEqual(leaseFingerprint(base), leaseFingerprint({ ...base, landlord: "Landlord: Other" }));
+  assert.equal(leaseFingerprint(base), leaseFingerprint({ ...base }));
+});
+
+test("anchor check asks for a code instead of guessing", () => {
+  assert.equal(verifyAgainstAnchor(exampleLedger(), "").ok, false);
+});
+
+import { rentCheckpoint, checkpointStatus } from "../core.js";
+
+test("two party checkpoint binds period, confirmed money and balance", () => {
+  const cp = rentCheckpoint(exampleLedger());
+  assert.equal(cp.throughPeriod, "2026-11");
+  assert.equal(cp.confirmedThrough, 540000);
+  assert.equal(cp.balanceOwed, 0);
+  assert.match(cp.code, /^CHECKPOINT-[0-9A-F]{4}(-[0-9A-F]{4}){3}$/);
+});
+
+test("checkpoint seals only when both parties accept the identical code", () => {
+  const cp = rentCheckpoint(exampleLedger());
+  assert.equal(checkpointStatus(cp, {}).status, "awaiting");
+  assert.equal(checkpointStatus(cp, { tenant: cp.code }).status, "awaiting");
+  assert.equal(checkpointStatus(cp, { tenant: cp.code, landlord: cp.code }).status, "sealed");
+});
+
+test("a rewritten history reopens a sealed checkpoint", () => {
+  const ledger = exampleLedger();
+  const sealed = rentCheckpoint(ledger);
+  const forged = rentCheckpoint(forgeCopy(ledger, 1, 80000));
+  assert.notEqual(forged.code, sealed.code);
+  assert.equal(checkpointStatus(forged, { tenant: sealed.code, landlord: sealed.code }).status, "mismatch");
+});
+
+test("checkpoint through an earlier period counts only that period", () => {
+  const cp = rentCheckpoint(exampleLedger(), "2026-10");
+  assert.equal(cp.confirmedThrough, 360000);
+  assert.equal(cp.balanceOwed, 0);
+});

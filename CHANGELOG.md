@@ -1,4 +1,8 @@
-# Changelog
+# RentReceipt changelog
+
+## 2026-12-26 elite
+
+- Anchor Card added: saved code binds lease terms, chain head, event count and confirmed total. Rewrite check forges the whole chain and the saved anchor rejects it. Export version 3 carries lease fingerprint and anchor stamps. 26 tests.
 
 ## 2026-12-25 improvement pass
 - Light and dark modes with a theme switch before the menu button, menu

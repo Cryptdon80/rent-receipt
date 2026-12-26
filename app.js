@@ -1,11 +1,14 @@
 import {
   exampleLedger, appendEvent, verifyChain, deriveState, arrears,
-  exportLedger, importAndVerify, tamperCopy, formatMoney, revenueModel
+  exportLedger, importAndVerify, tamperCopy, formatMoney, revenueModel,
+  anchorFor, verifyAgainstAnchor, forgeCopy, rentCheckpoint, checkpointStatus
 } from "./core.js";
 
 let ledger = exampleLedger();
 let honestLedger = ledger;
 let brokenAt = -1;
+let savedAnchor = "";
+let checkpointAcceptances = { tenant: "", landlord: "" };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -60,6 +63,19 @@ function render() {
   $("heroHash").textContent = head.hash.slice(0, 12) + "...";
   const nov = state.payments.find(p => p.period === "2026-11" && p.amount === 60000);
   if (nov) $("heroCode").textContent = nov.code;
+  const anchor = anchorFor(ledger);
+  $("anchorCode").textContent = anchor.code;
+  $("anchorMeta").textContent = anchor.events + " events, " + formatMoney(anchor.confirmedTotal) + " confirmed, head " + anchor.headHash.slice(0, 12) + "...";
+  const checkpoint = rentCheckpoint(ledger);
+  $("checkpointCode").textContent = checkpoint.code;
+  $("checkpointMeta").textContent = "Through " + checkpoint.throughPeriod + ": " + formatMoney(checkpoint.confirmedThrough) + " confirmed, " + formatMoney(checkpoint.balanceOwed) + " balance owed, " + checkpoint.events + " events sealed in the code.";
+  const cpStatus = checkpointStatus(checkpoint, checkpointAcceptances);
+  if (checkpointAcceptances.tenant || checkpointAcceptances.landlord) {
+    $("checkpointMsg").textContent = cpStatus.reason;
+    $("checkpointMsg").classList.toggle("error", cpStatus.status === "mismatch");
+  }
+  $("tenantAcceptBtn").textContent = cpStatus.tenantOk ? "Tenant accepted" : "Tenant accepts checkpoint";
+  $("landlordAcceptBtn").textContent = cpStatus.landlordOk ? "Landlord accepted" : "Landlord accepts checkpoint";
 
   $("summaryGrid").innerHTML = [
     ["Confirmed money", formatMoney(state.confirmedTotal), ""],
@@ -175,6 +191,8 @@ $("restoreBtn").addEventListener("click", () => {
   brokenAt = -1;
   $("restoreBtn").hidden = true;
   render();
+  $("anchorMsg").textContent = "Sealed copy restored. Its anchor matches the saved code again.";
+  $("anchorMsg").classList.remove("error");
   showVerify(verifyChain(ledger.events), "Sealed copy restored. ");
 });
 
@@ -198,7 +216,7 @@ $("importBtn").addEventListener("click", () => {
   const result = importAndVerify($("importText").value);
   const msg = $("importMsg");
   msg.textContent = result.ok
-    ? `Verified independently. ${result.reason} Confirmed money in this ledger: ${formatMoney(result.state.confirmedTotal)}.`
+    ? `Verified independently. ${result.reason} Confirmed money in this ledger: ${formatMoney(result.state.confirmedTotal)}. Anchor: ${result.anchor.code}. Compare it with the code both sides saved.`
     : "Rejected. " + result.reason;
   msg.classList.toggle("error", !result.ok);
 });
@@ -216,3 +234,52 @@ $("fee").addEventListener("input", calc);
 
 render();
 calc();
+
+// Anchor Card walkthrough. The saved code is captured from the sealed
+// ledger, then a full rewrite is checked against it.
+savedAnchor = anchorFor(honestLedger).code;
+$("anchorInput").value = savedAnchor;
+$("copyAnchorBtn").addEventListener("click", async () => {
+  savedAnchor = anchorFor(honestLedger).code;
+  $("anchorInput").value = savedAnchor;
+  try { await navigator.clipboard.writeText(savedAnchor); toast("Anchor code copied: " + savedAnchor); }
+  catch { toast("Anchor code ready to save: " + savedAnchor); }
+});
+$("fillAnchorBtn").addEventListener("click", () => {
+  savedAnchor = anchorFor(honestLedger).code;
+  $("anchorInput").value = savedAnchor;
+  $("anchorMsg").textContent = "Saved anchor set from the sealed ledger. Now run the rewrite check.";
+  $("anchorMsg").classList.remove("error");
+});
+$("forgeBtn").addEventListener("click", () => {
+  if (!savedAnchor) savedAnchor = anchorFor(honestLedger).code;
+  $("anchorInput").value = savedAnchor;
+  ledger = forgeCopy(honestLedger, 1, 80000);
+  $("restoreBtn").hidden = false;
+  brokenAt = -1;
+  render();
+  const internal = verifyChain(ledger.events);
+  const msg = $("anchorMsg");
+  msg.textContent = "Rewrite complete. September now reads NGN 80,000 and every hash was recomputed, so internal verification " + (internal.ok ? "passes" : "fails") + ". The saved anchor is still in the box. Press Check anchor.";
+  msg.classList.remove("error");
+  document.getElementById("anchorCard").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("checkAnchorBtn").addEventListener("click", () => {
+  const result = verifyAgainstAnchor(ledger, $("anchorInput").value);
+  const msg = $("anchorMsg");
+  msg.textContent = (result.ok ? "Anchor match. " : "Anchor rejected. ") + result.reason + " Current ledger anchor: " + result.anchor.code + ".";
+  msg.classList.toggle("error", !result.ok);
+  toast(result.ok ? "Anchor match" : "Anchor mismatch. Rewritten history rejected.", );
+});
+
+$("tenantAcceptBtn").addEventListener("click", () => {
+  checkpointAcceptances.tenant = rentCheckpoint(ledger).code;
+  render();
+  toast("Tenant accepted the checkpoint code.");
+});
+$("landlordAcceptBtn").addEventListener("click", () => {
+  checkpointAcceptances.landlord = rentCheckpoint(ledger).code;
+  render();
+  const status = checkpointStatus(rentCheckpoint(ledger), checkpointAcceptances);
+  toast(status.status === "sealed" ? "Two-Party Rent Checkpoint sealed." : "Landlord accepted the checkpoint code.");
+});

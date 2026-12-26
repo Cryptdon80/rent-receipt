@@ -168,8 +168,74 @@ export function arrears(ledger, throughPeriod) {
   };
 }
 
+export function leaseFingerprint(lease) {
+  return sha256Hex(JSON.stringify([
+    lease.unit || "", lease.tenant || "", lease.landlord || "",
+    Number(lease.monthlyRent).toFixed(2), lease.currency || "", lease.startDate || ""
+  ]));
+}
+
+// The Anchor Card: one short code both sides keep outside the app, in a
+// chat thread, on paper, anywhere the other side cannot quietly rewrite.
+// It binds the lease terms, the chain head, the event count and the
+// confirmed total into a single check value. A rewritten history can
+// recompute its own hashes, but it cannot reproduce an anchor that was
+// shared before the rewrite.
+export function anchorFor(ledger) {
+  const check = verifyChain(ledger.events);
+  const state = deriveState(ledger);
+  const digest = sha256Hex(JSON.stringify([
+    "RentReceipt anchor v1", leaseFingerprint(ledger.lease),
+    check.headHash || "", ledger.events.length, state.confirmedTotal.toFixed(2)
+  ]));
+  const code = "ANCHOR-" + digest.slice(0, 16).toUpperCase().match(/.{4}/g).join("-");
+  return {
+    code, headHash: check.headHash || "", events: ledger.events.length,
+    confirmedTotal: state.confirmedTotal, leaseFingerprint: leaseFingerprint(ledger.lease),
+    chainOk: check.ok
+  };
+}
+
+export function normaliseAnchor(code) {
+  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function verifyAgainstAnchor(ledger, expectedCode) {
+  const anchor = anchorFor(ledger);
+  const expected = normaliseAnchor(expectedCode);
+  if (!expected) return { ok: false, anchor, reason: "Paste the anchor code both sides saved when the ledger was shared." };
+  if (!anchor.chainOk) return { ok: false, anchor, reason: "The chain itself fails verification, before the anchor check." };
+  if (normaliseAnchor(anchor.code) !== expected) {
+    return { ok: false, anchor, reason: "Anchor mismatch. This history is internally consistent, but it is not the history the saved anchor was made from. Lease terms, an amount, the event count or the confirmed total changed after the anchor was shared." };
+  }
+  return { ok: true, anchor, reason: "Anchor match. Lease terms, chain head, event count and confirmed total all match the code both sides saved." };
+}
+
+// Integrity check helper for the Anchor Card walkthrough. Edits one amount
+// and recomputes every later hash, the strongest rewrite a spreadsheet
+// style edit can attempt. Internal verification passes on the result.
+// The saved anchor still rejects it.
+export function forgeCopy(ledger, seq, newAmount) {
+  let prevHash = GENESIS;
+  const events = ledger.events.map(event => {
+    const next = { ...event, amount: event.seq === seq ? newAmount : event.amount, prevHash };
+    next.hash = hashEvent(next);
+    next.code = receiptCode(next.hash);
+    prevHash = next.hash;
+    return next;
+  });
+  return { lease: ledger.lease, events };
+}
+
 export function exportLedger(ledger) {
-  return JSON.stringify({ app: "RentReceipt", version: 2, exportedHead: ledger.events.at(-1)?.hash || GENESIS, lease: ledger.lease, events: ledger.events }, null, 2);
+  const anchor = anchorFor(ledger);
+  return JSON.stringify({
+    app: "RentReceipt", version: 3,
+    exportedHead: ledger.events.at(-1)?.hash || GENESIS,
+    leaseFingerprint: anchor.leaseFingerprint,
+    anchor: anchor.code,
+    lease: ledger.lease, events: ledger.events
+  }, null, 2);
 }
 
 export function importAndVerify(text) {
@@ -188,7 +254,15 @@ export function importAndVerify(text) {
   const check = verifyChain(parsed.events);
   if (!check.ok) return { ok: false, reason: check.reason, brokenAt: check.brokenAt };
   if (parsed.exportedHead !== check.headHash) return { ok: false, reason: "Head hash does not match the export stamp. Events may have been removed from the end." };
-  return { ok: true, reason: check.reason, ledger: { lease: parsed.lease, events: parsed.events }, state: deriveState({ lease: parsed.lease, events: parsed.events }) };
+  const ledger = { lease: parsed.lease, events: parsed.events };
+  if (parsed.leaseFingerprint && parsed.leaseFingerprint !== leaseFingerprint(parsed.lease)) {
+    return { ok: false, reason: "Lease terms do not match the fingerprint stamped into the export. Rent, parties or unit changed after export." };
+  }
+  const anchor = anchorFor(ledger);
+  if (parsed.anchor && normaliseAnchor(parsed.anchor) !== normaliseAnchor(anchor.code)) {
+    return { ok: false, reason: "Anchor stamped into the export does not match its contents. The export was edited after the anchor was made.", anchor };
+  }
+  return { ok: true, reason: check.reason, ledger, state: deriveState(ledger), anchor };
 }
 
 export function tamperCopy(ledger, seq, newAmount) {
@@ -232,4 +306,54 @@ export function formatMoney(amount, currency = "NGN") {
 export function revenueModel(units, feePerUnitMonth) {
   const monthly = units * feePerUnitMonth;
   return { monthly, yearly: monthly * 12, perUnitYear: feePerUnitMonth * 12 };
+}
+
+// Two-Party Rent Checkpoint, the signature mechanism. At a period
+// boundary both sides accept the same checkpoint: confirmed money
+// through that period, the balance still owed, the lease fingerprint
+// and the chain head, bound into one code. The checkpoint seals only
+// when tenant and landlord accept the identical code. Any later
+// rewrite produces a different code, so earlier acceptances stop
+// matching and the checkpoint visibly reopens.
+export function rentCheckpoint(ledger, throughPeriod) {
+  const state = deriveState(ledger);
+  const through = throughPeriod || state.periodsPaid.at(-1) || ledger.lease.startDate.slice(0, 7);
+  const confirmedThrough = state.payments
+    .filter(row => row.status === "confirmed" && row.period <= through)
+    .reduce((total, row) => total + row.amount, 0);
+  const balance = arrears(ledger, through);
+  // Balance at the checkpoint boundary counts only money confirmed
+  // through that period, never later confirmations.
+  const balanceOwed = balance.due - confirmedThrough;
+  const anchor = anchorFor(ledger);
+  const digest = sha256Hex(JSON.stringify([
+    "RentReceipt two party checkpoint v1", leaseFingerprint(ledger.lease), through,
+    confirmedThrough.toFixed(2), balanceOwed.toFixed(2), anchor.headHash, ledger.events.length
+  ]));
+  return {
+    throughPeriod: through,
+    confirmedThrough,
+    balanceOwed,
+    monthsDue: balance.monthsDue,
+    headHash: anchor.headHash,
+    events: ledger.events.length,
+    anchorCode: anchor.code,
+    code: "CHECKPOINT-" + digest.slice(0, 16).toUpperCase().match(/.{4}/g).join("-")
+  };
+}
+
+export function checkpointStatus(checkpoint, acceptances) {
+  const given = acceptances || {};
+  const tenant = normaliseAnchor(given.tenant || "");
+  const landlord = normaliseAnchor(given.landlord || "");
+  const code = normaliseAnchor(checkpoint.code);
+  const tenantOk = tenant === code;
+  const landlordOk = landlord === code;
+  if (tenantOk && landlordOk) {
+    return { status: "sealed", tenantOk, landlordOk, reason: "Checkpoint sealed. Tenant and landlord accepted the identical code for " + checkpoint.throughPeriod + "." };
+  }
+  if ((tenant && !tenantOk) || (landlord && !landlordOk)) {
+    return { status: "mismatch", tenantOk, landlordOk, reason: "Checkpoint reopened. An earlier acceptance no longer matches this history, so the two sides are not looking at the same ledger." };
+  }
+  return { status: "awaiting", tenantOk, landlordOk, reason: "Awaiting " + (!tenantOk && !landlordOk ? "tenant and landlord" : !tenantOk ? "tenant" : "landlord") + " acceptance of the checkpoint code." };
 }
