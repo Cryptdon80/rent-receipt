@@ -26,3 +26,10 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
 @media (prefers-reduced-motion:reduce){input[type="checkbox"],input[type="radio"],input[type="checkbox"]::after,input[type="radio"]::after{transition:none}}
 
 .price.featured h3,.price.featured p,.price.featured li,.price.featured .amount{color:#ffffff}
+
+/* Premium Firebase sign-in stays light over dark theme */
+#rr-auth-overlay{color-scheme:light}
+#rr-auth-overlay .rr-input input{background:#ffffff!important;color:#10231b!important;border-color:#d8d5cb!important}
+#rr-auth-overlay .rr-input input::placeholder{color:#8a978f!important}
+#rr-auth-overlay .rr-seg button{background:transparent!important}
+#rr-auth-overlay .rr-google{background:#ffffff!important;color:#1c2b24!important}
