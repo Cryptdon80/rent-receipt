@@ -68,7 +68,7 @@
     '.rr-dash-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}',
     '.rr-dash-row button{border:1px solid #cfd8d1;background:#f7f5ef;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;color:#10231b}',
     '.rr-dash-row button.rr-solid{background:#0c4a34;color:#fff;border-color:#0c4a34}',
-    '@media(max-width:860px){#rr-auth-overlay{grid-template-columns:1fr;grid-template-rows:auto 1fr}.rr-brand{padding:26px 24px 30px}.rr-hero{margin:26px 0 0}.rr-hero h1{font-size:34px}.rr-hero p{font-size:16px}.rr-proof{margin-top:26px}.rr-quote{display:none}.rr-panel{padding:30px 22px 44px;align-items:start}}'
+    '@media(max-width:860px){#rr-auth-overlay{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}.rr-brand{padding:max(22px,env(safe-area-inset-top)) 24px 18px;min-height:0}.rr-hero,.rr-proof,.rr-quote{display:none}.rr-panel{margin-top:0;padding:30px 22px calc(44px + env(safe-area-inset-bottom));align-items:start;position:relative;z-index:2}.rr-form{margin:0 auto}.rr-form h2{margin-top:0}}'
   ].join('');
   var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
