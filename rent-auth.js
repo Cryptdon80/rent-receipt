@@ -187,7 +187,7 @@
   }
   function onUser(user){
     state.user = user;
-    if (!user){ overlay.hidden = false; dash.hidden = true; document.body.style.overflow = 'hidden'; return; }
+    if (!user){ busy(false); overlay.hidden = false; dash.hidden = true; document.body.style.overflow = 'hidden'; return; }
     var savedRole = localStorage.getItem('rentreceipt.role.' + user.uid);
     if (savedRole) state.role = savedRole;
     else localStorage.setItem('rentreceipt.role.' + user.uid, state.role);
@@ -270,3 +270,4 @@
   document.body.style.overflow = 'hidden';
   loadFirebase().catch(function(){ status('Could not reach Firebase. Check your connection and reload.', 'err'); });
 })();
+
