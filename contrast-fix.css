@@ -1,0 +1,28 @@
+/* Contrast repair 26 Dec: readable text on gradient surfaces, both themes */
+html[data-theme="light"]{--muted:#33413a;--teal:#05473a}
+html[data-theme="light"] .eyebrow{color:#05473a}
+html[data-theme="light"] .muted,html[data-theme="light"] p{color:#33413a}
+html[data-theme="light"] .btn.danger{color:#9c1f1a;background:#ffffff}
+.price.featured .amount small{opacity:1;color:#ffffff}
+.price.featured{background:#0a5c4a}
+input::placeholder,textarea::placeholder{color:#4c5a50;opacity:1}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#c3d2c6;opacity:1}
+
+/* Compact transparent toggles, label fully visible beside the track */
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;width:44px;height:26px;min-width:44px;flex:0 0 44px;margin:0;padding:0;border-radius:999px;cursor:pointer;background:transparent;border:2px solid #5b6b7d;position:relative;transition:background .18s ease,border-color .18s ease}
+input[type="checkbox"]::after,input[type="radio"]::after{content:"";position:absolute;top:50%;left:3px;width:16px;height:16px;border-radius:50%;background:#5b6b7d;transform:translateY(-50%);transition:left .18s ease,background .18s ease}
+input[type="checkbox"]:checked,input[type="radio"]:checked{background:#0e7c66;border-color:#0e7c66}
+input[type="checkbox"]:checked::after,input[type="radio"]:checked::after{left:21px;background:#ffffff}
+input[type="checkbox"]:focus-visible,input[type="radio"]:focus-visible{outline:3px solid #0e7c66;outline-offset:2px}
+html[data-theme="dark"] input[type="checkbox"],html[data-theme="dark"] input[type="radio"]{background:transparent;border-color:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]::after,html[data-theme="dark"] input[type="radio"]::after{background:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]:checked,html[data-theme="dark"] input[type="radio"]:checked{background:#0e7c66;border-color:#0e7c66}
+html[data-theme="dark"] input[type="checkbox"]:checked::after,html[data-theme="dark"] input[type="radio"]:checked::after{background:#ffffff}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#0e7c66;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#0e7c66}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#ffffff;border:3px solid #0e7c66;box-shadow:0 2px 8px rgba(0,0,0,.30)}
+input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:#0e7c66}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffffff;border:3px solid #0e7c66}
+@media (prefers-reduced-motion:reduce){input[type="checkbox"],input[type="radio"],input[type="checkbox"]::after,input[type="radio"]::after{transition:none}}
+
+.price.featured h3,.price.featured p,.price.featured li,.price.featured .amount{color:#ffffff}
